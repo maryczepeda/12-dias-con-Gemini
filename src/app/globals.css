@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #0f2e20;
+    color: #2b1d16;
+  }
+}
+
+.font-handwriting {
+  font-family: var(--font-handwriting), cursive;
+}
+
+.postcard-border {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #b91c1c 0px,
+    #b91c1c 12px,
+    #fdf8f2 12px,
+    #fdf8f2 20px,
+    #15803d 20px,
+    #15803d 32px,
+    #fdf8f2 32px,
+    #fdf8f2 40px
+  );
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--drift, 16px), 105vh, 0);
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -10vh;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(203, 213, 225, 0.7);
+  box-shadow: 0 2px 6px rgba(148, 163, 184, 0.45);
+  pointer-events: none;
+  will-change: transform;
+  animation: snowfall var(--duration, 12s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes fly-reindeer {
+  0% {
+    transform: translate3d(110vw, 4px, 0);
+  }
+  25% {
+    transform: translate3d(70vw, -4px, 0);
+  }
+  50% {
+    transform: translate3d(30vw, 3px, 0);
+  }
+  75% {
+    transform: translate3d(-10vw, -4px, 0);
+  }
+  100% {
+    transform: translate3d(-55vw, 2px, 0);
+  }
+}
+
+.reindeer-flight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+  animation: fly-reindeer 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .reindeer-flight {
+    animation: none;
+    display: none;
+  }
+}
