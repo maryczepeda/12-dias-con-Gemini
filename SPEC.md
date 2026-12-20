@@ -12,6 +12,7 @@
 - **Lenguaje:** TypeScript
 - **Estilos:** Tailwind CSS v4
 - **IA / Modelo:** Gemini (`gemini-4-hydrogen`) mediante el SDK oficial `@google/genai` configurado para Vertex AI (autenticación por ADC / cuenta de servicio, sin API keys).
+- **Base de datos:** Cloud Firestore (`@google-cloud/firestore`) para persistir las cartas en la colección `cartas` (autenticación por ADC / cuenta de servicio).
 - **Runtime / Contenedor:** Node.js 20 (Alpine) con `output: "standalone"`
 - **Despliegue objetivo:** Google Cloud Run (puerto `8080`, host `0.0.0.0`)
 
@@ -66,6 +67,7 @@
     │   └── page.tsx
     └── lib/
         ├── bells.ts
+        ├── firestore.ts
         └── santa.ts
 ```
 
@@ -111,11 +113,11 @@ El `Dockerfile` multi-etapa compila la aplicación con `output: "standalone"` y 
 ## 7. Decisiones tomadas
 
 - **Respuestas con Gemini en Vertex AI y respaldo con plantillas:** `generarRespuesta` en `src/lib/santa.ts` usa `@google/genai` con `vertexai: true` (autenticación por ADC / cuenta de servicio, leyendo `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` y `GEMINI_MODEL` desde variables de entorno, por defecto `gemini-4-hydrogen`). Si la llamada falla, usa las plantillas festivas en español como respaldo.
-- **Cartas guardadas en memoria:** Las cartas recientes se almacenan en un arreglo en memoria del servidor (máximo 50 registros). Esto evita configurar una base de datos en esta primera versión, sabiendo que los datos se reinician al reiniciar el contenedor.
+- **Persistencia de cartas en Cloud Firestore con respaldo en memoria:** `POST /api/carta` guarda cada carta (`nombre`, `ciudad`, `carta`, `respuesta` y `createdAt` con `FieldValue.serverTimestamp()`) en la colección `cartas` de Cloud Firestore mediante `guardarCartaEnFirestore` en `src/lib/firestore.ts`, manteniendo el registro en memoria (`guardarCarta`, máximo 50 registros) como respaldo si Firestore falla. `GET /api/carta` sigue consultando el arreglo en memoria (`obtenerCartasRecientes()`), aunque `src/lib/firestore.ts` ya expone `obtenerCartasRecientesDeFirestore(limite = 20)` para leerlas desde Firestore.
 - **Modo `standalone` de Next.js:** Reduce el tamaño de la imagen Docker final para despliegues rápidos en Cloud Run.
 
 ---
 
 ## 8. Pendientes
 
-- **Persistencia permanente:** Guardar las cartas y postales en una base de datos (como Cloud Firestore, Cloud SQL o Supabase) en lugar de mantenerlas solo en memoria.
+- **Lectura de cartas recientes desde Firestore:** Conectar `GET /api/carta` con `obtenerCartasRecientesDeFirestore` en `src/lib/firestore.ts` (con respaldo en memoria si falla) para que el historial de cartas recientes también persista tras reiniciar el contenedor.
